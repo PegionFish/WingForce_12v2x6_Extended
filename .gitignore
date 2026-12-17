@@ -1,0 +1,144 @@
+# ============================================================================
+# WingForce_12v2x6_Extended — .gitignore
+#
+# 不忽略：LICENSE、NOTICE.md、THIRD_PARTY_NOTICES.md、docs/、.gitignore 本身
+# ============================================================================
+
+# ----------------------------------------------------------------------------
+# PlatformIO 构建产物与本地缓存
+# ----------------------------------------------------------------------------
+.pio/
+.pioenvs/
+.piolibdeps/
+.pio/
+*.pioenvs/
+firmware/.pio/
+firmware/.pioenvs/
+firmware/.piolibdeps/
+
+# 依赖库缓存（第三方库由 PlatformIO 重新解析安装，不入库）
+.libdeps/
+firmware/.libdeps/
+
+# 构建输出
+build/
+firmware/build/
+out/
+target/
+
+# ----------------------------------------------------------------------------
+# 编译 / 链接产物与固件镜像
+# ----------------------------------------------------------------------------
+*.bin
+*.elf
+*.map
+*.o
+*.a
+*.obj
+*.hex
+*.axf
+*.lst
+*.sym
+
+# 闪存备份 / 固件转储（16 MB 镜像不进仓库）
+fw_dump/
+*.bin.bak
+*.bak
+full_16MB.bin
+backup_*.bin
+flash_dump*/
+
+# ----------------------------------------------------------------------------
+# WebUI（Node / 前端）产物
+# ----------------------------------------------------------------------------
+web/node_modules/
+web/dist/
+web/.vite/
+web/.cache/
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# ----------------------------------------------------------------------------
+# Python 缓存与虚拟环境（PlatformIO / 工具脚本）
+# ----------------------------------------------------------------------------
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyo
+.venv/
+venv/
+env/
+.python-version
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# ----------------------------------------------------------------------------
+# 临时文件与日志
+# ----------------------------------------------------------------------------
+*.log
+*.tmp
+*.temp
+*.swp
+*.swo
+*~
+*.orig
+*.rej
+.pio_install*.log
+
+# ----------------------------------------------------------------------------
+# IDE / 编辑器私有配置
+# ----------------------------------------------------------------------------
+# VS Code：保留可共享的 settings.json / extensions.json / launch.json / tasks.json
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+!.vscode/launch.json
+!.vscode/tasks.json
+.vscode/c_cpp_properties.json
+.vscode/ipch/
+*.code-workspace
+
+# JetBrains / CLion / Eclipse / Keil / IAR
+.idea/
+*.iml
+*.ipr
+*.iws
+cmake-build-*/
+.cmake/
+.eclipse/
+.settings/
+.classpath
+.project
+*.uvoptx
+*.uvguix*
+
+# ----------------------------------------------------------------------------
+# 操作系统生成文件
+# ----------------------------------------------------------------------------
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+Thumbs.db
+Thumbs.db:encryptable
+ehthumbs.db
+ehthumbs_vista.db
+Desktop.ini
+$RECYCLE.BIN/
+*.lnk
+
+# ----------------------------------------------------------------------------
+# 显式保留（防止被上面的规则误伤）
+# ----------------------------------------------------------------------------
+!LICENSE
+!NOTICE.md
+!THIRD_PARTY_NOTICES.md
+!README.md
+!.gitignore
+!docs/
+!docs/**
