@@ -55,6 +55,13 @@ void ring_init(uint16_t target_hz, uint32_t requested_samples) {
   }
   if (desired < s_target_hz) desired = s_target_hz;
   uint32_t max_cap = use_psram ? (uint32_t)((psram * 3u) / (4u * sizeof(SampleRecord))) : 20000u;
+  if (!use_psram) {
+    // Leave enough heap for WiFi/lwIP, httpd and websocket buffers.
+    uint32_t budget_cap = (64u * 1024u) / sizeof(SampleRecord);
+    if (desired > budget_cap) desired = budget_cap;
+    if (desired < 1) desired = 1;
+    max_cap = budget_cap;
+  }
   if (desired > max_cap) desired = max_cap;
 
   uint32_t cap = desired;
