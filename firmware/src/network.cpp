@@ -399,7 +399,7 @@ static void enter_provisioning(const char *error_code, int64_t now_ms) {
   if (WiFi.getMode() & WIFI_MODE_STA) {
     WiFi.disconnect(false, false);
   }
-  WiFi.mode(WIFI_AP);  // AP only: closes STA (forced provisioning disconnects it)
+  WiFi.mode(WIFI_AP_STA);  // keep STA enabled so scans do not restart the provisioning AP
 
   AppConfig cfg = config_snapshot();
   // ap_always keeps the SoftAP up indefinitely (no countdown); otherwise the 300 s window applies.
@@ -686,8 +686,8 @@ static void scan_poll() {
   bool ok = false;
 
   wifi_mode_t mode_before = WiFi.getMode();
-  // Blocking 2.4 GHz-only scan (async=false, show_hidden=false, passive=false, 300 ms/channel).
-  int16_t found = WiFi.scanNetworks(false, false, false, 300);
+  // Blocking 2.4 GHz-only scan (async=false, show_hidden=false, passive=false, 150 ms/channel).
+  int16_t found = WiFi.scanNetworks(false, false, false, 150);
   if (found >= 0) {
     ok = true;
     for (int16_t i = 0; i < found; ++i) {
