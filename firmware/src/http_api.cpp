@@ -29,6 +29,7 @@
 #include "housekeeping.h"
 #include "sensors.h"
 #include "http_api.h"
+#include "display_capture.h"
 #include "web_assets.h"
 
 static const char kJsonType[] = "application/json; charset=utf-8";
@@ -2015,6 +2016,86 @@ static esp_err_t api_actions_post(httpd_req_t *req) {
   return json_respond(req, "200 OK", resp);
 }
 
+/* ---------------- /api/v1/screenshot ---------------- */
+
+static void put_u16le(uint8_t *p, uint16_t v) {
+  p[0] = (uint8_t)(v & 0xFF);
+  p[1] = (uint8_t)((v >> 8) & 0xFF);
+}
+
+static void put_u32le(uint8_t *p, uint32_t v) {
+  p[0] = (uint8_t)(v & 0xFF);
+  p[1] = (uint8_t)((v >> 8) & 0xFF);
+  p[2] = (uint8_t)((v >> 16) & 0xFF);
+  p[3] = (uint8_t)((v >> 24) & 0xFF);
+}
+
+static esp_err_t api_screenshot_get(httpd_req_t *req) {
+  if (display_capture_is_busy()) {
+    return send_error(req, "409 Conflict", "SCREENSHOT_BUSY",
+                      "Screenshot capture already in progress");
+  }
+  uint16_t w = 0, h = 0;
+  if (!display_capture_begin(&w, &h, 2000)) {
+    return send_error(req, "503 Service Unavailable", "SCREENSHOT_FAILED",
+                      "Display capture unavailable");
+  }
+  const uint32_t row_bytes = (uint32_t)w * 3u;
+  const uint32_t stride = (row_bytes + 3u) & ~3u;
+  if (stride != row_bytes || w == 0 || h == 0) {
+    display_capture_end();
+    return send_error(req, "503 Service Unavailable", "SCREENSHOT_FAILED",
+                      "Unsupported display geometry");
+  }
+  const uint32_t img_size = stride * (uint32_t)h;
+  uint8_t hdr[54];
+  memset(hdr, 0, sizeof(hdr));
+  hdr[0] = 'B';
+  hdr[1] = 'M';
+  put_u32le(hdr + 2, 54u + img_size);
+  put_u32le(hdr + 10, 54u);
+  put_u32le(hdr + 14, 40u);
+  put_u32le(hdr + 18, (uint32_t)w);
+  put_u32le(hdr + 22, (uint32_t)h);
+  put_u16le(hdr + 26, 1u);
+  put_u16le(hdr + 28, 24u);
+  put_u32le(hdr + 30, 0u);
+  put_u32le(hdr + 34, img_size);
+  put_u32le(hdr + 38, 2835u);
+  put_u32le(hdr + 42, 2835u);
+
+  httpd_resp_set_type(req, "image/bmp");
+  httpd_resp_set_hdr(req, "Cache-Control", "no-store");
+  httpd_resp_set_hdr(req, "Content-Disposition", "inline; filename=\"wingforce-tft.bmp\"");
+
+  bool ok = (httpd_resp_send_chunk(req, (const char *)hdr, (ssize_t)sizeof(hdr)) == ESP_OK);
+  if (ok) {
+    for (;;) {
+      const uint8_t *blk = nullptr;
+      size_t len = 0;
+      if (!display_capture_next(&blk, &len, 2500)) {
+        ok = false;
+        break;
+      }
+      if (len == 0) break;
+      if ((len % row_bytes) != 0) {
+        ok = false;
+        break;
+      }
+      if (httpd_resp_send_chunk(req, (const char *)blk, (ssize_t)len) != ESP_OK) {
+        ok = false;
+        break;
+      }
+    }
+  }
+  display_capture_end();
+  if (ok) {
+    httpd_resp_send_chunk(req, nullptr, 0);
+    return ESP_OK;
+  }
+  return ESP_FAIL;
+}
+
 /* ---------------- /api/v1/ota ---------------- */
 
 static bool extract_multipart_boundary(const char *ct, char *out, size_t outn) {
@@ -2350,7 +2431,7 @@ void http_api_start() {
   config.server_port = 80;
   config.ctrl_port = 32768;
   config.max_open_sockets = 8;
-  config.max_uri_handlers = 16;
+  config.max_uri_handlers = 20;
   config.max_resp_headers = 8;
   config.backlog_conn = 5;
   config.lru_purge_enable = true;
@@ -2377,6 +2458,7 @@ void http_api_start() {
   register_uri("/api/v1/ws", HTTP_GET, ws_handler, true, true);
   register_uri("/api/v1/wifi/scan", HTTP_GET, api_wifi_scan_get);
   register_uri("/api/v1/wifi", HTTP_POST, api_wifi_post);
+  register_uri("/api/v1/screenshot", HTTP_GET, api_screenshot_get);
 
   // Wildcard fallback for static assets and uniform JSON 404/405 responses.
   register_uri("/*", HTTP_GET, api_static_or_error_handler);

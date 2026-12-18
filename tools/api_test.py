@@ -72,6 +72,17 @@ def main():
     if tel:
         print("  telemetry seq/rate:", tel.get("seq"), "skew_ms:", tel.get("skew_ms"), "sense_cut:", tel.get("sense_cut"))
 
+    # 2b TFT screenshot (BMP, row stride 4-aligned; 480x320 or 320x480)
+    code, raw, hdrs = req("GET", base + "/api/v1/screenshot", timeout=20)
+    if code == 200 and len(raw) >= 54 and raw[:2] == b"BM":
+        bw = int.from_bytes(raw[18:22], "little", signed=True)
+        bh = int.from_bytes(raw[22:26], "little", signed=True)
+        bpp = int.from_bytes(raw[28:30], "little")
+        expected = 54 + ((bw * 3 + 3) & ~3) * bh
+        check("GET /screenshot BMP", bpp == 24 and len(raw) == expected and {bw, bh} == {480, 320} and "image/bmp" in hdrs.get("Content-Type", ""), f"{bw}x{bh} {len(raw)} bytes")
+    else:
+        check("GET /screenshot BMP", False, f"code={code} len={len(raw)} {raw[:80]!r}")
+
     # 3 history
     code, raw, _ = req("GET", base + "/api/v1/history?limit=20&order=desc")
     hist = j(raw)
@@ -100,15 +111,14 @@ def main():
     e = j(raw) or {}
     check("PUT /config invalid 422 VALIDATION_FAILED", code == 422 and e.get("error", {}).get("code") == "VALIDATION_FAILED" and e.get("error", {}).get("field") == "ScreenRotation", f"code={code} {raw[:200]!r}")
 
-    # 7 locked profile
-    code, raw, _ = req("PUT", base + "/api/v1/config", {"sampling_profile": "performance"})
-    e = j(raw) or {}
-    if code == 409 and e.get("error", {}).get("code") == "PROFILE_LOCKED":
-        check("PUT /config locked profile 409 PROFILE_LOCKED", True, "")
-    elif code == 200:
+    # 7 locked profile (do not change the profile if the device is already unlocked)
+    unlocked = ((st or {}).get("sampling", {}) or {}).get("unlocked_profiles", [])
+    if "performance" in unlocked:
         print("SKIP PUT locked profile: device reports profile already unlocked")
     else:
-        check("PUT /config locked profile 409 PROFILE_LOCKED", False, f"code={code} {raw[:200]!r}")
+        code, raw, _ = req("PUT", base + "/api/v1/config", {"sampling_profile": "performance"})
+        e = j(raw) or {}
+        check("PUT /config locked profile 409 PROFILE_LOCKED", code == 409 and e.get("error", {}).get("code") == "PROFILE_LOCKED", f"code={code} {raw[:200]!r}")
 
     # 8 warning test
     code, raw, _ = req("POST", base + "/api/v1/actions", {"action": "warning_test", "enable": True})
