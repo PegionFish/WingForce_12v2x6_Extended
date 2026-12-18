@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="WingForce">
+  <rect width="64" height="64" rx="14" fill="#0b1016"/>
+  <rect x="1.5" y="1.5" width="61" height="61" rx="12.5" fill="none" stroke="#246b89" stroke-width="2"/>
+  <path d="M38 5 17 35h11l-4 24 22-32H35l3-22z" fill="#4fc3f7"/>
+  <circle cx="32" cy="51" r="3" fill="#ffb74d"/>
+</svg>

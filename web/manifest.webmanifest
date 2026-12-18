@@ -1,0 +1,19 @@
+{
+  "name": "WingForce",
+  "short_name": "WingForce",
+  "description": "WingForce 12V-2X6 Extended 本地 WebUI（仅限可信局域网，无鉴权、明文 HTTP）",
+  "lang": "zh-CN",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0b1016",
+  "theme_color": "#0b1016",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "type": "image/svg+xml",
+      "sizes": "any",
+      "purpose": "any"
+    }
+  ]
+}
