@@ -34,174 +34,170 @@
 <section id="panel-dashboard" class="panel" hidden>
 <div class="stat-grid">
 <div class="card stat">
-<div class="stat-label">总功率 total_power_w</div>
+<div class="stat-label">总功率</div>
 <div class="stat-val"><span id="d-total">—</span><small>W</small></div>
 </div>
 <div class="card stat">
-<div class="stat-label">接头温度 cable_temp_c</div>
+<div class="stat-label">接头温度</div>
 <div class="stat-val"><span id="d-cable">—</span><small>°C</small></div>
 </div>
 <div class="card stat">
-<div class="stat-label">主板温度 board_temp_c</div>
+<div class="stat-label">主板温度</div>
 <div class="stat-val"><span id="d-board">—</span><small>°C</small></div>
 </div>
 <div class="card stat">
-<div class="stat-label">风扇 fan</div>
+<div class="stat-label">风扇</div>
 <div class="stat-val stat-val-text" id="d-fan">—</div>
 </div>
 </div>
 <div class="row wrap">
-<a class="btn primary" id="d-screenshot" href="/api/v1/screenshot" target="_blank" rel="noopener">TFT 屏幕截图</a>
-<span class="muted small">GET /api/v1/screenshot · 实时读取 TFT 屏幕 BMP（约 1–3 秒，捕获期间屏幕暂停刷新）</span>
+<a class="btn primary" id="d-screenshot" href="/api/v1/screenshot" target="_blank" rel="noopener">TFT 截图</a>
 </div>
 <div class="card">
-<h2>6 通道实时数据 <span id="d-stream-mode" class="muted small"></span></h2>
+<h2>六路输出 <span id="d-stream-mode" class="muted small"></span></h2>
 <div id="d-channels" class="ch-grid"></div>
-<div id="d-meta" class="muted small">等待遥测数据…</div>
+<div id="d-meta" class="muted small"></div>
 </div>
 <div class="grid-2">
 <div class="card">
-<h2>采样 / 报警 / 保护</h2>
+<h2>状态</h2>
 <dl class="kv">
-<dt>采样 sampling</dt><dd id="d-sampling">—</dd>
-<dt>报警 / 保护 alarm</dt><dd id="d-alarm" class="chips">—</dd>
-<dt>传感器 sensors</dt><dd id="d-sensors">—</dd>
-<dt>运行时长 uptime</dt><dd id="d-uptime">—</dd>
-<dt>固件 firmware</dt><dd id="d-firmware">—</dd>
+<dt>报警 / 保护</dt><dd id="d-alarm">—</dd>
+<dt>传感器</dt><dd id="d-sensors">—</dd>
+<dt>采样</dt><dd id="d-sampling">—</dd>
+<dt>运行时长</dt><dd id="d-uptime">—</dd>
+<dt>固件</dt><dd id="d-firmware">—</dd>
 </dl>
 <div id="d-status-note" class="alert warn" hidden></div>
 </div>
 <div class="card">
-<h2>网络 / 设备</h2>
+<h2>网络</h2>
 <dl class="kv">
 <dt>WiFi</dt><dd id="d-wifi">—</dd>
-<dt>设备 device</dt><dd id="d-device">—</dd>
-<dt>采样质量</dt><dd id="d-quality">—</dd>
+<dt>IP</dt><dd id="d-ip">—</dd>
+<dt>mDNS</dt><dd id="d-mdns">—</dd>
+<dt>设备</dt><dd id="d-device">—</dd>
 </dl>
 </div>
 </div>
 <div class="card">
-<h2>事件日志 <span class="muted small">（WS event 推送，最近 40 条）</span></h2>
+<h2>事件</h2>
 <div id="d-events" class="events">暂无事件</div>
 </div>
 </section>
 <!-- History -->
 <section id="panel-history" class="panel" hidden>
 <div class="card">
-<h2>历史缓冲</h2>
-<p id="h-info" class="muted">读取 /status 的 history 信息…</p>
+<h2>历史数据</h2>
+<p id="h-info" class="muted">—</p>
 <div class="row wrap">
 <label class="inline">时间范围
 <select id="h-range"></select>
 </label>
-<button type="button" id="h-load" class="btn primary">加载历史</button>
+<button type="button" id="h-load" class="btn primary">加载</button>
 <span id="h-state" class="muted small"></span>
 </div>
 <div id="h-error" class="alert err" hidden></div>
-<p class="muted small">容量/保留时长一律来自 /status 的 history.capacity_samples / retention_ms，不硬编码；限流 ≤ 2 req/s。</p>
 </div>
 <div class="card">
 <div class="chart-head">
-<h2>通道电压 (V)</h2>
+<h2>电压 (V)</h2>
 <div id="h-legend-v" class="legend"></div>
 </div>
-<p class="muted small">横轴：相对时间 (s) · 纵轴：电压 (V) · GET /api/v1/history?order=asc</p>
 <canvas id="h-canvas-v" class="chart" height="220" aria-label="6 通道电压曲线"></canvas>
 </div>
 <div class="card">
 <div class="chart-head">
-<h2>通道电流 (A)</h2>
+<h2>电流 (A)</h2>
 <div id="h-legend-i" class="legend"></div>
 </div>
-<p class="muted small">横轴：相对时间 (s) · 纵轴：电流 (A)</p>
 <canvas id="h-canvas-i" class="chart" height="220" aria-label="6 通道电流曲线"></canvas>
 </div>
 </section>
 <!-- Config -->
 <section id="panel-config" class="panel" hidden>
 <div class="card">
-<h2>配置（GET / PUT /api/v1/config）</h2>
-<p class="muted small">PUT 仅发送变更键（未给出的键保持不变）；422 VALIDATION_FAILED 含 error.field 且整次不生效；未解锁档位 409 PROFILE_LOCKED；限流 ≤ 1 req/s。</p>
+<h2>配置</h2>
 <form id="config-form" autocomplete="off" novalidate>
 <fieldset>
-<legend>旧 10 项配置（NVS 命名空间 WingStudioCable，键名与顺序不可变）</legend>
+<legend>基础配置</legend>
 <div class="form-grid">
-<label>ScreenRotation — 屏幕旋转
+<label>屏幕旋转
 <select name="ScreenRotation" data-type="int">
-<option value="0">0 — 0°</option>
-<option value="1">1 — 90°</option>
-<option value="2">2 — 180°</option>
-<option value="3">3 — 270°</option>
+<option value="0">0°</option>
+<option value="1">90°</option>
+<option value="2">180°</option>
+<option value="3">270°</option>
 </select>
 </label>
-<label>ShuntResistance — 分流电阻 (mΩ)
+<label>分流电阻 (mΩ)
 <input name="ShuntResistance" type="number" step="any" inputmode="decimal" data-type="float">
 </label>
-<label>CurrCorrectRate — 电流校正系数
+<label>电流校正系数
 <input name="CurrCorrectRate" type="number" step="any" inputmode="decimal" data-type="float">
 </label>
-<label>FanControlType — 风扇控制 (0 自动 / 1 常关 / 2 常开)
+<label>风扇模式
 <select name="FanControlType" data-type="int">
-<option value="0">0 — 自动</option>
-<option value="1">1 — 常关</option>
-<option value="2">2 — 常开</option>
+<option value="0">自动</option>
+<option value="1">常关</option>
+<option value="2">常开</option>
 </select>
 </label>
-<label>FanOnTMP — 风扇开启温度 (°C，自动模式 5 °C 迟滞)
+<label>风扇开启温度 (°C)
 <input name="FanOnTMP" type="number" step="any" inputmode="decimal" data-type="float">
 </label>
-<label>AlarmTMP — 报警温度 (°C)
+<label>报警温度 (°C)
 <input name="AlarmTMP" type="number" step="any" inputmode="decimal" data-type="float">
 </label>
-<label>AlarmCurrent — 报警电流 (A，单通道)
+<label>报警电流 (A)
 <input name="AlarmCurrent" type="number" step="any" inputmode="decimal" data-type="float">
 </label>
-<label>AlarmTimeOut — 报警超时 (s，-1 = 永不超时)
+<label>报警超时 (s，-1 永不)
 <input name="AlarmTimeOut" type="number" step="any" inputmode="decimal" data-type="float">
 </label>
-<label>ProtectionCurr — 强制保护电流 (A)
+<label>保护电流 (A)
 <input name="ProtectionCurr" type="number" step="any" inputmode="decimal" data-type="float">
 </label>
-<label>ProtectionTMP — 强制保护温度 (°C)
+<label>保护温度 (°C)
 <input name="ProtectionTMP" type="number" step="any" inputmode="decimal" data-type="float">
 </label>
 </div>
 </fieldset>
 <fieldset>
-<legend>扩展配置（WingForceNet / API 字段）</legend>
+<legend>扩展配置</legend>
 <div class="form-grid">
-<label>sampling_profile — 采样档位
+<label>采样档位
 <select name="sampling_profile" id="cfg-profile-select">
-<option value="compat">compat — 兼容（约 0.5–1 Hz，100 kHz）</option>
-<option value="balanced">balanced — 均衡（默认 100 Hz）</option>
-<option value="performance" data-profile="performance">performance — 性能 200 Hz（需 400 kHz 实测解锁）</option>
-<option value="experimental" data-profile="experimental">experimental — 实验 400–500 Hz（需实测解锁）</option>
+<option value="compat">兼容</option>
+<option value="balanced">均衡（默认 100 Hz）</option>
+<option value="performance" data-profile="performance">性能 200 Hz</option>
+<option value="experimental" data-profile="experimental">实验 400 Hz</option>
 </select>
 </label>
-<label>WiFi SSID (wifi_ssid — GET 返回当前 SSID)
+<label>WiFi 名称
 <input name="wifi_ssid" type="text" maxlength="32" autocomplete="off" spellcheck="false">
 </label>
-<label>WiFi 密码 (wifi_password — 只写字段，永不读取)
-<input name="wifi_password" type="password" maxlength="63" placeholder="留空则不修改" autocomplete="new-password">
+<label>WiFi 密码
+<input name="wifi_password" type="password" maxlength="63" placeholder="不修改请留空" autocomplete="new-password">
 </label>
 </div>
-<p id="cfg-profile-note" class="muted small">—</p>
+<p id="cfg-profile-note" class="muted small"></p>
 <div class="check-row">
-<label class="check"><input type="checkbox" name="ap_always"> ap_always — 常开 SoftAP 直连</label>
-<label class="check"><input type="checkbox" name="ntp_enabled"> ntp_enabled — 可选 NTP（默认关闭）</label>
-<label class="check"><input type="checkbox" name="mqtt_enabled"> mqtt_enabled — MQTT（默认关闭）</label>
+<label class="check"><input type="checkbox" name="ap_always"> 常开配网热点</label>
+<label class="check"><input type="checkbox" name="ntp_enabled"> NTP 对时</label>
+<label class="check"><input type="checkbox" name="mqtt_enabled"> MQTT</label>
 </div>
-<p id="cfg-wifi-note" class="muted small">—</p>
+<p id="cfg-wifi-note" class="muted small"></p>
 </fieldset>
 <div class="row wrap">
-<button type="submit" id="cfg-submit" class="btn primary">保存修改（仅提交变更键）</button>
-<button type="button" id="cfg-reload" class="btn">重新读取</button>
+<button type="submit" id="cfg-submit" class="btn primary">保存</button>
+<button type="button" id="cfg-reload" class="btn">刷新</button>
 <span id="cfg-state" class="muted small"></span>
 </div>
 <div id="cfg-msg" class="alert" hidden></div>
 <div id="cfg-applied" class="muted small"></div>
 <details class="raw-box">
-<summary>刷新后的配置（GET /config）</summary>
+<summary>原始配置</summary>
 <pre id="cfg-raw">—</pre>
 </details>
 </form>
@@ -210,39 +206,37 @@
 <!-- Protection Test -->
 <section id="panel-test" class="panel" hidden>
 <div class="card danger-card">
-<h2>⚠ 安全警告：保护测试会真实改变 SENSE / GPIO8</h2>
+<h2>⚠ 保护测试</h2>
 <ul class="warn-list">
-<li><b><code>protection_test</code> 与 <code>release_protection</code> 会真实改变 SENSE 控制引脚电平：</b>GPIO8 为 <code>OUTPUT_OPEN_DRAIN</code>，<b>LOW = 切断 sense，HIGH（高阻）= sense 导通</b>。</li>
-<li><b>触发保护测试会实际切断显卡的 sense 信号。</b>拉低 GPIO8 后显卡 / 电源的实际行为<b>未经验证</b>。请先保存工作、确认没有关键任务在跑。</li>
-<li>传感器失效<b>不会</b>自动切断 SENSE；只有过流 / 过温阈值与本测试动作会动 GPIO8。</li>
-<li>保护触发后上游固件不再刷新数据并保留最终状态；扩展固件沿用该行为，所以解除保护前 <code>/telemetry</code> 会一直是最后一条（数据冻结）。</li>
-<li>本接口<b>无鉴权</b>：局域网内任何设备都能触发。<b>不要暴露到公网。</b></li>
+<li>保护测试会真实拉低 GPIO8、切断显卡 SENSE 信号，后果未验证；请先保存工作。</li>
+<li>传感器失效不会自动切断 SENSE。</li>
+<li>保护触发后数据冻结，需在此页解除保护。</li>
+<li>本页无鉴权，仅限可信局域网。</li>
 </ul>
 </div>
 <div class="card">
-<h2>实时报警 / 保护状态（/status 每 1 s 轮询）</h2>
+<h2>当前状态</h2>
 <dl class="kv">
-<dt>报警 warning</dt><dd><span id="test-warning" class="flag">—</span></dd>
-<dt>保护 protection</dt><dd><span id="test-protection" class="flag">—</span></dd>
-<dt>SENSE 切断 sense_cut</dt><dd><span id="test-sense-cut" class="flag">—</span></dd>
-<dt>报警测试 test_warning</dt><dd><span id="test-test-warning" class="flag">—</span></dd>
-<dt>保护测试 test_protection</dt><dd><span id="test-test-protection" class="flag">—</span></dd>
-<dt>warning_count</dt><dd id="test-warning-count">—</dd>
-<dt>传感器故障 sensors.fault</dt><dd id="test-fault">—</dd>
-<dt>最新遥测</dt><dd id="test-telemetry">—</dd>
+<dt>报警</dt><dd><span id="test-warning" class="flag">—</span></dd>
+<dt>保护</dt><dd><span id="test-protection" class="flag">—</span></dd>
+<dt>SENSE 切断</dt><dd><span id="test-sense-cut" class="flag">—</span></dd>
+<dt>报警测试</dt><dd><span id="test-test-warning" class="flag">—</span></dd>
+<dt>保护测试</dt><dd><span id="test-test-protection" class="flag">—</span></dd>
+<dt>报警计数</dt><dd id="test-warning-count">—</dd>
+<dt>传感器</dt><dd id="test-fault">—</dd>
+<dt>最新数据</dt><dd id="test-telemetry">—</dd>
 </dl>
 <div id="test-frozen" class="alert err" hidden></div>
 </div>
 <div class="card">
-<h2>测试动作（POST /api/v1/actions）</h2>
+<h2>测试动作</h2>
 <div class="btn-row">
-<button type="button" class="btn warn-btn" data-action="warning_test" data-enable="true">报警测试开（WARNINGON）</button>
-<button type="button" class="btn" data-action="warning_test" data-enable="false">报警测试关（WARNINGOFF）</button>
-<button type="button" class="btn danger" data-action="protection_test" data-enable="true">保护测试触发（PROTECTIONON，会切断 SENSE）</button>
-<button type="button" class="btn warn-btn" data-action="protection_test" data-enable="false">解除保护测试（PROTECTIONOFF）</button>
-<button type="button" class="btn primary" data-action="release_protection">解除保护（release_protection）</button>
+<button type="button" class="btn warn-btn" data-action="warning_test" data-enable="true">报警测试开</button>
+<button type="button" class="btn" data-action="warning_test" data-enable="false">报警测试关</button>
+<button type="button" class="btn danger" data-action="protection_test" data-enable="true">触发保护测试（切断 SENSE）</button>
+<button type="button" class="btn warn-btn" data-action="protection_test" data-enable="false">解除保护测试</button>
+<button type="button" class="btn primary" data-action="release_protection">解除保护</button>
 </div>
-<p class="muted small">保护已触发时再触发测试被拒绝（409 PROTECTION_ACTIVE）；同动作并发 409 ACTION_BUSY；限流 ≤ 2 req/s；解除保护必须走 <code>release_protection</code>。</p>
 <div id="test-result" class="alert" hidden></div>
 </div>
 </section>
@@ -251,24 +245,23 @@
 <div class="card">
 <h2>当前固件</h2>
 <dl class="kv">
-<dt>firmware.version</dt><dd id="ota-fw-version">—</dd>
-<dt>firmware.build</dt><dd id="ota-fw-build">—</dd>
-<dt>firmware.arduino</dt><dd id="ota-fw-arduino">—</dd>
-<dt>firmware.idf</dt><dd id="ota-fw-idf">—</dd>
-<dt>device</dt><dd id="ota-fw-device">—</dd>
+<dt>版本</dt><dd id="ota-fw-version">—</dd>
+<dt>构建</dt><dd id="ota-fw-build">—</dd>
+<dt>Arduino</dt><dd id="ota-fw-arduino">—</dd>
+<dt>IDF</dt><dd id="ota-fw-idf">—</dd>
+<dt>设备</dt><dd id="ota-fw-device">—</dd>
 </dl>
 </div>
 <div class="card danger-card">
-<h2>⚠ OTA 上传警告</h2>
+<h2>⚠ 上传须知</h2>
 <ul class="warn-list">
-<li><b>无 token / 无鉴权、明文 HTTP：</b>局域网内任何设备都能刷写固件；仅限可信局域网使用，<b>不要暴露到公网</b>。</li>
-<li><b>上传成功后设备会在约 1.5 秒后自动重启（reboot_in_ms）并切换分区</b>；重启期间页面将失去连接，请等待约 10 秒后重新访问设备。</li>
-<li>新固件启动后需通过 <code>verifyOta()</code> 自检，失败会自动回滚到上一分区；上传期间不要断电。</li>
-<li>镜像必须是本芯片（ESP32-S3）的 <code>.bin</code> 固件，大小不得超过目标分区 <code>0x330000</code> = <b>3,342,336 B</b>；写非当前运行分区（app0/app1）。</li>
+<li>无鉴权、明文 HTTP，仅限可信局域网使用。</li>
+<li>上传成功后设备约 1.5 秒后重启，请等待约 10 秒再访问。</li>
+<li>启动自检失败会自动回滚；上传期间不要断电。</li>
 </ul>
 </div>
 <div class="card">
-<h2>上传新固件（XMLHttpRequest POST /api/v1/ota，字段名 firmware）</h2>
+<h2>上传固件</h2>
 <div class="row wrap">
 <input type="file" id="ota-file" accept=".bin,application/octet-stream">
 <button type="button" id="ota-upload" class="btn primary">上传并刷写</button>
@@ -278,94 +271,89 @@
 <div id="ota-msg" class="alert" hidden></div>
 </div>
 <div class="card">
-<h2>设备端 OTA 状态（GET /api/v1/ota）</h2>
+<h2>OTA 状态</h2>
 <dl class="kv">
-<dt>state</dt><dd id="ota-state">—</dd>
-<dt>received_bytes / total_bytes</dt><dd id="ota-bytes">—</dd>
-<dt>target_partition</dt><dd id="ota-partition">—</dd>
-<dt>last_error</dt><dd id="ota-last-error">—</dd>
-<dt>can_rollback</dt><dd id="ota-can-rollback">—</dd>
+<dt>状态</dt><dd id="ota-state">—</dd>
+<dt>进度</dt><dd id="ota-bytes">—</dd>
+<dt>目标分区</dt><dd id="ota-partition">—</dd>
+<dt>错误</dt><dd id="ota-last-error">—</dd>
+<dt>可回滚</dt><dd id="ota-can-rollback">—</dd>
 </dl>
 <div class="row wrap">
-<button type="button" id="ota-refresh" class="btn">刷新状态</button>
+<button type="button" id="ota-refresh" class="btn">刷新</button>
 <span id="ota-refresh-note" class="muted small"></span>
 </div>
-<p class="muted small">state：idle / receiving / verifying / pending_verify / done / failed / rolled_back；失败原因见 last_error。</p>
 </div>
 </section>
 <!-- Network / Provisioning -->
 <section id="panel-network" class="panel" hidden>
 <div class="card">
-<h2>当前网络状态（/status → wifi）</h2>
+<h2>当前网络</h2>
 <dl class="kv">
-<dt>mode</dt><dd id="net-mode">—</dd>
-<dt>connected</dt><dd id="net-connected">—</dd>
-<dt>ssid</dt><dd id="net-ssid">—</dd>
-<dt>ip</dt><dd id="net-ip">—</dd>
-<dt>mdns</dt><dd id="net-mdns">—</dd>
-<dt>rssi_dbm</dt><dd id="net-rssi">—</dd>
-<dt>auth</dt><dd id="net-auth">—</dd>
-<dt>last_error</dt><dd id="net-last-error">—</dd>
+<dt>模式</dt><dd id="net-mode">—</dd>
+<dt>状态</dt><dd id="net-connected">—</dd>
+<dt>SSID</dt><dd id="net-ssid">—</dd>
+<dt>IP</dt><dd id="net-ip">—</dd>
+<dt>mDNS</dt><dd id="net-mdns">—</dd>
+<dt>信号</dt><dd id="net-rssi">—</dd>
+<dt>认证</dt><dd id="net-auth">—</dd>
+<dt>最近错误</dt><dd id="net-last-error">—</dd>
 </dl>
 </div>
 <div class="card">
-<h2>重新扫描 2.4 GHz AP（GET /api/v1/wifi/scan）</h2>
-<p class="muted small">仅 2.4 GHz（信道 1–13，无 5 GHz / 6 GHz）；只承诺 <b>WPA2-PSK (AES)</b>，WPA3 / WPA2_WPA3 兼容性<b>未验证</b>；双频合一路由器需独立 2.4 GHz SSID；隐藏 SSID 请手动输入。扫描 2–5 s，限流 ≤ 1 req / 5 s。</p>
+<h2>扫描 2.4G 热点</h2>
+<p class="muted small">仅支持 2.4 GHz + WPA2。</p>
 <div class="row wrap">
-<button type="button" id="net-scan" class="btn primary">重新扫描</button>
+<button type="button" id="net-scan" class="btn primary">扫描</button>
 <span id="net-scan-state" class="muted small"></span>
 </div>
 <div id="net-scan-error" class="alert err" hidden></div>
 <div id="net-aps" class="ap-list"></div>
 </div>
 <div class="card">
-<h2>提交 WiFi 凭据（POST /api/v1/wifi）</h2>
-<div class="alert info">配网成功后设备会离开当前热点，请手机/电脑切回原 WiFi，再访问屏幕/IP 显示的地址</div>
+<h2>连接 WiFi</h2>
+<div class="alert info">连接成功后配网热点会关闭，请切回原 WiFi 再访问新地址。</div>
 <form id="wifi-form" autocomplete="off" novalidate>
 <div class="form-grid">
-<label>SSID（1–32 字节）
+<label>WiFi 名称
 <input name="ssid" id="wifi-ssid" type="text" maxlength="32" autocomplete="off" spellcheck="false" required>
 </label>
-<label>密码（8–63 字节；开放网络留空）
-<input name="password" id="wifi-password" type="password" maxlength="63" autocomplete="new-password">
+<label>密码
+<input name="password" id="wifi-password" type="password" maxlength="63" autocomplete="new-password" placeholder="开放网络留空">
 </label>
 </div>
 <div class="row wrap">
-<button type="submit" id="wifi-submit" class="btn primary">提交并验证连接</button>
+<button type="submit" id="wifi-submit" class="btn primary">连接</button>
 <span id="wifi-state" class="muted small"></span>
 </div>
 </form>
 <div id="wifi-msg" class="alert" hidden></div>
 <div id="wifi-pending" class="alert info" hidden></div>
-<p class="muted small">202 Accepted 后设备自行验证（通常 5–15 s）；结果见 /status 的 <code>wifi.connected</code> / <code>wifi.last_error</code>；响应永不回显密码。</p>
+<p class="muted small">验证约需 5–15 秒。</p>
 </div>
 <div class="card">
-<h2>配网 AP 信息与窗口</h2>
+<h2>配网热点</h2>
 <ul class="notes">
-<li>SoftAP SSID <code>WingForce-XXXX</code>；密码每次进入配网随机生成，<b>不在 status / config / 任何 API 中返回</b>，请查看设备屏幕。</li>
-<li>配网地址 <code>http://192.168.4.1</code>（captive portal 或手动输入，必须带 <code>http://</code>）。</li>
-<li>窗口到期后 SoftAP 关闭：重新上电、串口 <code>WF:PROVISION</code>，或点击下方「进入配网」。窗口时长未决（建议约 5 分钟）。</li>
-<li>配网成功后设备关闭 SoftAP、回到 STA 并启用 mDNS <code>wingforce-xxxx.local</code>；当前设备会离开热点，请切回原 WiFi。</li>
+<li>热点名称 <code>WingForce-XXXX</code>，密码 <code>11111111</code>，地址 <code>http://192.168.4.1</code>。</li>
+<li>仅用于初次配网，连接成功后自动关闭。</li>
+<li>5 分钟未完成会关闭，重新上电或点「进入配网」可重开。</li>
 <li id="net-ap-extra" class="muted">—</li>
 </ul>
 <div class="row wrap">
-<button type="button" id="net-enter-prov" class="btn warn-btn">进入配网（enter_provisioning）</button>
-<button type="button" id="net-wifi-clear" class="btn danger">清除 WiFi 凭据（wifi_clear）</button>
+<button type="button" id="net-enter-prov" class="btn warn-btn">进入配网</button>
+<button type="button" id="net-wifi-clear" class="btn danger">清除 WiFi 凭据</button>
 </div>
 <div id="net-action-msg" class="alert" hidden></div>
-<p class="muted small">只清 <code>WingForceNet</code>，不影响 <code>WingStudioCable</code> 的 10 项标定；<b>严禁用 esptool 擦除 NVS 分区</b>。</p>
 </div>
 <div class="card">
-<h2>配网错误码（8 个，与 docs/API.md §8.3 一致）</h2>
+<h2>配网错误</h2>
 <div class="table-wrap" id="wifi-error-table"></div>
-<p class="muted small">异步结果经 /status 的 <code>wifi.last_error</code> 呈现；同步场景下 <code>WIFI_SCAN_BUSY</code> / <code>WIFI_AP_WINDOW_EXPIRED</code> / <code>WIFI_STORAGE_FAILED</code> 对应 HTTP 409 / 409 / 503。</p>
 </div>
 </section>
 </main>
 <div id="toasts" class="toasts" aria-live="polite"></div>
 <footer class="footer">
-<span class="sec-warn">⚠ 仅限可信局域网使用；无鉴权、明文 HTTP，不要暴露到公网</span>
-<span class="foot-meta">API /api/v1 · WS /api/v1/ws</span>
+<span class="sec-warn">⚠ 仅限可信局域网使用，不要暴露到公网</span>
 </footer>
 <script src="/app.js"></script>
 </body>
