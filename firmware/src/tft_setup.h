@@ -19,3 +19,4 @@
 
 #define SPI_FREQUENCY  27000000
 #define USE_HSPI_PORT
+#define TFT_INVERSION_ON
