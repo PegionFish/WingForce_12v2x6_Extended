@@ -56,5 +56,6 @@ void network_cmd_wifi_clear();
 
 bool network_submit_credentials(const char *ssid, const char *password,
                                 char *error_code, size_t error_code_len);
+bool network_scan_busy();
 bool network_wifi_scan_blocking(WifiScanResult *out, size_t max_out, size_t *count,
                                 char *error_code, size_t error_code_len, uint32_t timeout_ms);

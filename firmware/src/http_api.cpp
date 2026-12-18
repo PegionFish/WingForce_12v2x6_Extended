@@ -2115,6 +2115,9 @@ static esp_err_t api_ota_post(httpd_req_t *req) {
 /* ---------------- /api/v1/wifi ---------------- */
 
 static esp_err_t api_wifi_scan_get(httpd_req_t *req) {
+  if (network_scan_busy()) {
+    return send_error(req, "409 Conflict", "WIFI_SCAN_BUSY", "WiFi scan already in progress");
+  }
   if (!bucket_allow(&s_rl_wifi_scan)) {
     return send_error(req, "429 Too Many Requests", "TOO_MANY_REQUESTS", "Rate limit exceeded");
   }

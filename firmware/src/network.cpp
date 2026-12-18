@@ -613,7 +613,7 @@ static void wifi_clear_apply(int64_t now_ms) {
   cand.prov_fail = 0;
   char err[40] = {0};
   const bool saved = housekeeping_request_config_save(cand, CFG_SAVE_EXT, 2000, err, sizeof(err));
-  config_commit_ram(cand);
+  if (saved) config_commit_ram(cand);
   s_connected_ssid[0] = '\0';
   event_log_push(EVT_WIFI_STATE, WIFI_EVT_CREDENTIALS_CLEARED, 0.0f, 0);
   enter_provisioning(saved ? "" : "WIFI_STORAGE_FAILED", now_ms);
@@ -1021,6 +1021,14 @@ bool network_submit_credentials(const char *ssid, const char *password,
   if (s_cmd.submit_state == SUBMIT_PREPARING) s_cmd.submit_state = SUBMIT_PENDING;
   portEXIT_CRITICAL(&s_cmd_mux);
   return true;  // caller answers 202; the network task reports the outcome via status.last_error
+}
+
+bool network_scan_busy() {
+  bool busy = false;
+  portENTER_CRITICAL(&s_scan_mux);
+  busy = s_scan.in_progress;
+  portEXIT_CRITICAL(&s_scan_mux);
+  return busy;
 }
 
 bool network_wifi_scan_blocking(WifiScanResult *out, size_t max_out, size_t *count,
