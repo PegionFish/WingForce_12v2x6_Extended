@@ -7,7 +7,9 @@ const WS_BACKOFF_MS = [1000, 2000, 4000, 8000, 16000, 30000];
 const STATUS_POLL_MS = 5000, TELEMETRY_POLL_MS = 1000, OTA_MAX_BYTES = 3342336; 
 const TABS = ['dashboard', 'history', 'config', 'test', 'ota', 'network', 'theme'];
 const CH_COLORS = ['#4fc3f7', '#ffb74d', '#81c784', '#e57373', '#ba68c8', '#f06292'];
-const CONFIG_FIELD_KEYS = [, 'CurrCorrectRate', 'FanControlType', 'FanOnTMP',
+const TFT_THEME_FALLBACK = ['深色工业', '浅色纸感', '高对比', '灰阶告警', '夜视琥珀', '单色电子纸'];
+const TFT_LANG_FALLBACK = ['中文', 'English'];
+const CONFIG_FIELD_KEYS = ['ScreenRotation', 'tft_theme', 'tft_lang', 'ShuntResistance', 'CurrCorrectRate', 'FanControlType', 'FanOnTMP',
 'AlarmTMP', 'AlarmCurrent', 'AlarmTimeOut', 'ProtectionCurr', 'ProtectionTMP',
 'sampling_profile', 'wifi_ssid', 'wifi_password', 'ap_always', 'ntp_enabled', 'mqtt_enabled'];
 const EVENT_LABELS = { warning_on: '报警触发', warning_off: '报警解除', protection_on: '保护触发', protection_off: '保护解除',
@@ -325,9 +327,57 @@ renderWifiPendingBox();
 return false;
 } finally { state.statusBusy = false; }
 }
+function syncTftThemeOptions(st) {
+const sel = $('#cfg-tft-theme');
+if (!sel) return;
+const list = st && Array.isArray(st.tft_themes) ? st.tft_themes.filter((x) => typeof x === 'string') : [];
+const names = list.length ? list : TFT_THEME_FALLBACK;
+const cur = [];
+for (let i = 0; i < sel.options.length; i++) cur.push(sel.options[i].textContent);
+if (cur.length === names.length && cur.every((t, i) => t === names[i])) return;
+const prev = sel.value;
+sel.textContent = '';
+names.forEach((name, i) => {
+const opt = document.createElement('option');
+opt.value = String(i);
+opt.textContent = name;
+sel.appendChild(opt);
+});
+let want = prev;
+if (want === '' || want === null || want === undefined) {
+if (state.configOriginal && state.configOriginal.tft_theme !== undefined && state.configOriginal.tft_theme !== null) want = state.configOriginal.tft_theme;
+else if (state.status && state.status.tft_theme !== undefined && state.status.tft_theme !== null) want = state.status.tft_theme;
+}
+if (want !== '' && want !== null && want !== undefined) sel.value = String(want);
+}
+function syncTftLangOptions(st) {
+const sel = $('#cfg-tft-lang');
+if (!sel) return;
+const list = st && Array.isArray(st.tft_langs) ? st.tft_langs.filter((x) => typeof x === 'string') : [];
+const names = list.length ? list : TFT_LANG_FALLBACK;
+const cur = [];
+for (let i = 0; i < sel.options.length; i++) cur.push(sel.options[i].textContent);
+if (cur.length === names.length && cur.every((t, i) => t === names[i])) return;
+const prev = sel.value;
+sel.textContent = '';
+names.forEach((name, i) => {
+const opt = document.createElement('option');
+opt.value = String(i);
+opt.textContent = name;
+sel.appendChild(opt);
+});
+let want = prev;
+if (want === '' || want === null || want === undefined) {
+if (state.configOriginal && state.configOriginal.tft_lang !== undefined && state.configOriginal.tft_lang !== null) want = state.configOriginal.tft_lang;
+else if (state.status && state.status.tft_lang !== undefined && state.status.tft_lang !== null) want = state.status.tft_lang;
+}
+if (want !== '' && want !== null && want !== undefined) sel.value = String(want);
+}
 function renderStatus() {
 const st = state.status;
 if (!st || typeof st !== 'object') return;
+syncTftThemeOptions(st);
+syncTftLangOptions(st);
 updateBanner();
 renderDashboardStatus(st);
 renderTestStatus(st);
@@ -680,6 +730,14 @@ if (!form || !cfg) return;
 CONFIG_FIELD_KEYS.forEach((key) => {
 const el = form.elements[key];
 if (!el) return;
+if (key === 'tft_theme' || key === 'tft_lang') {
+if (!el.options || !el.options.length) return;
+if (!Object.prototype.hasOwnProperty.call(cfg, key) || cfg[key] === null || cfg[key] === undefined) return;
+const tv = String(cfg[key]);
+if (!Array.prototype.some.call(el.options, (o) => o.value === tv)) return;
+el.value = tv;
+return;
+}
 if (key === 'wifi_password') { el.value = ''; return; } 
 if (el.type === 'checkbox') { el.checked = !!cfg[key]; return; }
 const v = cfg[key];
@@ -722,6 +780,10 @@ const payload = {}, localErrors = [];
 CONFIG_FIELD_KEYS.forEach((key) => {
 const el = form.elements[key];
 if (!el) return;
+if (key === 'tft_theme' || key === 'tft_lang') {
+if (!Object.prototype.hasOwnProperty.call(orig, key)) return;
+if (el.value === '' || !el.options || !el.options.length) return;
+}
 if (key === 'wifi_password') { if (el.value !== '') payload.wifi_password = el.value; return; }
 if (key === 'wifi_ssid') {
 const o = orig.wifi_ssid === null || orig.wifi_ssid === undefined ? '' : String(orig.wifi_ssid);

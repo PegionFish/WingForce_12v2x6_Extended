@@ -215,6 +215,64 @@ def main():
         check("WS receives hello/telemetry", "hello" in types or "telemetry" in types, f"types={types} first={frames[:1]}")
         print("  ws frames:", types[:5])
 
+    # 14 TFT theme (M2 contract)
+    code, raw, _ = req("GET", base + "/api/v1/config")
+    cfg2 = (j(raw) or {}).get("config", {})
+    tft_cur = cfg2.get("tft_theme")
+    tft_cur_ok = isinstance(tft_cur, int) and not isinstance(tft_cur, bool)
+    check("GET /config has int tft_theme", code == 200 and tft_cur_ok, f"code={code} tft_theme={tft_cur!r}")
+
+    code, raw, _ = req("GET", base + "/api/v1/status")
+    st_tft = j(raw) or {}
+    themes = st_tft.get("tft_themes")
+    ok_themes = isinstance(themes, list) and len(themes) == 6 and all(isinstance(x, str) and x for x in themes)
+    ok_tft_status = isinstance(st_tft.get("tft_theme"), int) and not isinstance(st_tft.get("tft_theme"), bool)
+    check("GET /status tft_themes(6 strings) + tft_theme", code == 200 and ok_themes and ok_tft_status, f"code={code} tft_theme={st_tft.get('tft_theme')!r} tft_themes={themes!r}")
+
+    code, raw, _ = req("PUT", base + "/api/v1/config", {"tft_theme": 6})
+    e = j(raw) or {}
+    check("PUT /config tft_theme=6 422 VALIDATION_FAILED", code == 422 and e.get("error", {}).get("code") == "VALIDATION_FAILED" and e.get("error", {}).get("field") == "tft_theme", f"code={code} {raw[:200]!r}")
+
+    code, raw, _ = req("PUT", base + "/api/v1/config", {"tft_theme": 1.5})
+    e = j(raw) or {}
+    check("PUT /config tft_theme=1.5 422 VALIDATION_FAILED", code == 422 and e.get("error", {}).get("code") == "VALIDATION_FAILED" and e.get("error", {}).get("field") == "tft_theme", f"code={code} {raw[:200]!r}")
+
+    if tft_cur_ok:
+        code, raw, _ = req("PUT", base + "/api/v1/config", {"tft_theme": tft_cur})
+        r = j(raw) or {}
+        applied_ok = code == 200 and isinstance(r.get("applied"), list) and "tft_theme" in r["applied"]
+        code_rb, raw_rb, _ = req("GET", base + "/api/v1/config")
+        tft_readback = (j(raw_rb) or {}).get("config", {}).get("tft_theme")
+        check("PUT /config tft_theme=current 200 applied + readback", applied_ok and code_rb == 200 and tft_readback == tft_cur, f"code={code} applied={r.get('applied')} readback={tft_readback!r} want={tft_cur!r}")
+    else:
+        check("PUT /config tft_theme=current 200 applied + readback", False, "GET /config has no int tft_theme")
+
+    # 15 TFT language (M3 contract)
+    code, raw, _ = req("GET", base + "/api/v1/config")
+    cfg3 = (j(raw) or {}).get("config", {})
+    lang_cur = cfg3.get("tft_lang")
+    lang_cur_ok = isinstance(lang_cur, int) and not isinstance(lang_cur, bool)
+    check("GET /config has int tft_lang", code == 200 and lang_cur_ok, f"code={code} tft_lang={lang_cur!r}")
+
+    code, raw, _ = req("PUT", base + "/api/v1/config", {"tft_lang": 2})
+    e = j(raw) or {}
+    check("PUT /config tft_lang=2 422 VALIDATION_FAILED", code == 422 and e.get("error", {}).get("code") == "VALIDATION_FAILED" and e.get("error", {}).get("field") == "tft_lang", f"code={code} {raw[:200]!r}")
+
+    code, raw, _ = req("PUT", base + "/api/v1/config", {"tft_lang": 0.5})
+    e = j(raw) or {}
+    check("PUT /config tft_lang=0.5 422 VALIDATION_FAILED", code == 422 and e.get("error", {}).get("code") == "VALIDATION_FAILED" and e.get("error", {}).get("field") == "tft_lang", f"code={code} {raw[:200]!r}")
+
+    if lang_cur_ok:
+        time.sleep(1.1)  # 令牌桶：本节是第 7-9 次 PUT（容量 8、1/s），避免 429
+        code, raw, _ = req("PUT", base + "/api/v1/config", {"tft_lang": lang_cur})
+        r = j(raw) or {}
+        applied_ok = code == 200 and isinstance(r.get("applied"), list) and "tft_lang" in r["applied"]
+        code_rb, raw_rb, _ = req("GET", base + "/api/v1/config")
+        lang_readback = (j(raw_rb) or {}).get("config", {}).get("tft_lang")
+        check("PUT /config tft_lang=current 200 applied + readback", applied_ok and code_rb == 200 and lang_readback == lang_cur, f"code={code} applied={r.get('applied')} readback={lang_readback!r} want={lang_cur!r}")
+    else:
+        check("PUT /config tft_lang=current 200 applied + readback", False, "GET /config has no int tft_lang")
+
     print(f"\nResult: {len(fails)} failure(s)")
     if fails:
         print("Failed:", ", ".join(fails))
