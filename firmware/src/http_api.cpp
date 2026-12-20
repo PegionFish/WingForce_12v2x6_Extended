@@ -30,6 +30,7 @@
 #include "sensors.h"
 #include "http_api.h"
 #include "display_capture.h"
+#include "display_theme.h"
 #include "web_assets.h"
 
 static const char kJsonType[] = "application/json; charset=utf-8";
@@ -453,6 +454,8 @@ static cJSON *build_config_obj(const AppConfig &cfg) {
   cJSON_AddNumberToObject(o, "ProtectionCurr", round_to((double)cfg.protection_curr, 1e6));
   cJSON_AddNumberToObject(o, "ProtectionTMP", round_to((double)cfg.protection_tmp, 1e6));
   cJSON_AddStringToObject(o, "sampling_profile", profile_name(cfg.sample_profile));
+  cJSON_AddNumberToObject(o, "tft_theme", (double)tft_theme_normalize((int32_t)cfg.tft_theme));
+  cJSON_AddNumberToObject(o, "tft_lang", (double)tft_lang_normalize((int32_t)cfg.tft_lang));
   cJSON_AddStringToObject(o, "wifi_ssid", cfg.wifi_ssid);
   cJSON_AddBoolToObject(o, "wifi_configured", cfg.wifi_configured);
   cJSON_AddBoolToObject(o, "ap_always", cfg.ap_always);
@@ -1227,6 +1230,21 @@ static esp_err_t api_status_get(httpd_req_t *req) {
   cJSON_AddStringToObject(root, "api_version", "v1");
   cJSON_AddStringToObject(root, "product", WF_PRODUCT);
   cJSON_AddStringToObject(root, "idn", WF_IDN);
+  cJSON_AddNumberToObject(root, "tft_theme", (double)tft_theme_normalize((int32_t)cfg.tft_theme));
+  cJSON *themes = cJSON_AddArrayToObject(root, "tft_themes");
+  if (themes) {
+    for (uint8_t i = 0; i < TFT_THEME_COUNT; ++i) {
+      cJSON_AddItemToArray(themes, cJSON_CreateString(tft_theme_name_zh(i)));
+    }
+  }
+  cJSON_AddNumberToObject(root, "tft_lang", (double)tft_lang_normalize((int32_t)cfg.tft_lang));
+  cJSON *langs = cJSON_AddArrayToObject(root, "tft_langs");
+  if (langs) {
+    static const char *const kLangNames[WF_TFT_LANG_COUNT] = {"中文", "English"};
+    for (uint8_t i = 0; i < WF_TFT_LANG_COUNT; ++i) {
+      cJSON_AddItemToArray(langs, cJSON_CreateString(kLangNames[i]));
+    }
+  }
 
   char ard[16], idf[16], chip[16];
   snprintf(ard, sizeof(ard), "%d.%d.%d", ESP_ARDUINO_VERSION_MAJOR, ESP_ARDUINO_VERSION_MINOR,
@@ -1817,6 +1835,26 @@ static esp_err_t api_config_put(httpd_req_t *req) {
       }
       apply_legacy_value(newcfg, key, it->valuedouble);
       legacy_changed = true;
+      if (applied_n < 32) applied[applied_n++] = it->string;
+      continue;
+    }
+    if (strcmp(key, "tft_theme") == 0) {
+      if (!cJSON_IsNumber(it) || !config_valid_numeric_key("tft_theme", it->valuedouble)) {
+        cJSON_Delete(root);
+        return send_validation_error(req, "tft_theme", "Invalid value for tft_theme");
+      }
+      newcfg.tft_theme = (uint8_t)std::lround(it->valuedouble);
+      ext_changed = true;
+      if (applied_n < 32) applied[applied_n++] = it->string;
+      continue;
+    }
+    if (strcmp(key, "tft_lang") == 0) {
+      if (!cJSON_IsNumber(it) || !config_valid_numeric_key("tft_lang", it->valuedouble)) {
+        cJSON_Delete(root);
+        return send_validation_error(req, "tft_lang", "Invalid value for tft_lang");
+      }
+      newcfg.tft_lang = (uint8_t)std::lround(it->valuedouble);
+      ext_changed = true;
       if (applied_n < 32) applied[applied_n++] = it->string;
       continue;
     }

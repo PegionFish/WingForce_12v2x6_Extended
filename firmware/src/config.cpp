@@ -31,6 +31,8 @@ static void set_legacy_defaults(AppConfig &c) {
 
 static void set_ext_defaults(AppConfig &c) {
   c.sample_profile = PROFILE_BALANCED;
+  c.tft_theme = 0;
+  c.tft_lang = 0;
   c.wifi_ssid[0] = '\0';
   c.wifi_pass[0] = '\0';
   c.wifi_valid = false;
@@ -105,6 +107,14 @@ static void load_ext(AppConfig &c) {
   if (p.isKey("sample_prof")) {
     int v = p.getInt("sample_prof", (int)PROFILE_BALANCED);
     if (v >= 0 && v < PROFILE_COUNT) c.sample_profile = (uint8_t)v;
+  }
+  if (p.isKey("tft_theme")) {
+    int v = p.getInt("tft_theme", 0);
+    if (v >= 0 && v < WF_TFT_THEME_COUNT) c.tft_theme = (uint8_t)v;
+  }
+  if (p.isKey("tft_lang")) {
+    int v = p.getInt("tft_lang", 0);
+    if (v >= 0 && v < WF_TFT_LANG_COUNT) c.tft_lang = (uint8_t)v;
   }
   if (p.isKey("wifi_ssid")) {
     String s = p.getString("wifi_ssid", "");
@@ -186,6 +196,8 @@ bool config_persist_ext(const AppConfig &cfg, char *err, size_t errlen) {
   }
   p.putInt("schema_ver", 1);
   p.putInt("sample_prof", (int)cfg.sample_profile);
+  p.putInt("tft_theme", (int)cfg.tft_theme);
+  p.putInt("tft_lang", (int)cfg.tft_lang);
   p.putString("wifi_ssid", cfg.wifi_ssid);
   p.putString("wifi_pass", cfg.wifi_pass);
   p.putBool("wifi_valid", cfg.wifi_valid);
@@ -217,6 +229,8 @@ bool config_valid_numeric_key(const char *key, double v) {
   if (!strcmp(key, "AlarmTimeOut")) return (v == -1.0) || (v >= 0 && v <= 86400);
   if (!strcmp(key, "ProtectionCurr")) return v >= 0 && v <= 100;
   if (!strcmp(key, "ProtectionTMP")) return v >= 0 && v <= 150;
+  if (!strcmp(key, "tft_theme")) return is_integral(v) && v >= 0 && v <= (WF_TFT_THEME_COUNT - 1);
+  if (!strcmp(key, "tft_lang")) return is_integral(v) && v >= 0 && v <= (WF_TFT_LANG_COUNT - 1);
   return false;
 }
 

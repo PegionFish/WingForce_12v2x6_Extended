@@ -5,6 +5,9 @@
 #include <stdbool.h>
 #include "board.h"
 
+#define WF_TFT_THEME_COUNT 6
+#define WF_TFT_LANG_COUNT 2
+
 struct AppConfig {
   int32_t screen_rotation;
   float shunt_resistance_mohm;
@@ -18,6 +21,8 @@ struct AppConfig {
   float protection_tmp;
 
   uint8_t sample_profile;
+  uint8_t tft_theme;
+  uint8_t tft_lang;
   char wifi_ssid[33];
   char wifi_pass[65];
   bool wifi_valid;

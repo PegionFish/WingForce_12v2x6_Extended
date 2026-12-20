@@ -94,3 +94,18 @@ TFT_eSPI 的板级配置通过 `firmware/src/tft_setup.h` 提供（内容取自 
 | [`NOTICE.md`](NOTICE.md) | 归属、商标提示、免责声明 |
 | [`README.md`](README.md) | 项目说明与安全说明 |
 | [`docs/FACTS.md`](docs/FACTS.md) | 唯一事实来源（版本与许可依据） |
+| [`licenses/NotoSansSC-OFL.txt`](licenses/NotoSansSC-OFL.txt) | 内嵌字体 Noto Sans SC（思源黑体）的 SIL OFL 1.1 许可原文 |
+
+---
+
+## 7. 固件内嵌字体：Noto Sans SC（思源黑体）16 px 点阵子集
+
+| 项 | 内容 |
+|---|---|
+| 字体 | Noto Sans SC Regular（思源黑体 / Source Han Sans 同源），`Sans/SubsetOTF/SC/NotoSansSC-Regular.otf` |
+| 来源 | <https://github.com/notofonts/noto-cjk/blob/main/Sans/SubsetOTF/SC/NotoSansSC-Regular.otf>（notofonts/noto-cjk 仓库） |
+| 许可 | **SIL Open Font License 1.1**（许可原文：[`licenses/NotoSansSC-OFL.txt`](licenses/NotoSansSC-OFL.txt)，取自 <https://raw.githubusercontent.com/notofonts/noto-cjk/main/Sans/LICENSE>） |
+| 原字体文件校验 | 8,331,336 B，SHA-256 `FAA6C9DF652116DDE789D351359F3D7E5D2285A2B2A1F04A2D7244DF706D5EA9`；原文件 `tools/fonts/NotoSansSC-Regular.otf` **不纳入版本库**（本地 git 排除） |
+| 固件内嵌产物 | `firmware/src/cjk_font_data.h`：按界面用字由 `tools/gen_cjk_font.py` 生成的 16 px（16×16、1-bit、基线第 13 行）点阵**子集**，仅包含 TFT 6 套主题中文界面字符串用到的非 ASCII 字符 |
+| 保留字体名 | SIL OFL 1.1 保留字体名条款中的「Source」名称不涵盖 Noto 名称（Noto 为 Google 的字体名，不属于「Source」保留名）；本项目未修改字体本身，仅生成点阵子集 |
+| 用途 | TFT_eSPI 屏幕中文绘制（`display_theme.cpp` 混排渲染，`tft_lang` 0 = 中文） |
