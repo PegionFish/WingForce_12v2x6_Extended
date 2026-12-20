@@ -5,9 +5,9 @@ const API = '/api/v1';
 const WS_URL = (location.protocol === 'https:' ? 'wss' : 'ws') + '://' + location.host + '/api/v1/ws';
 const WS_BACKOFF_MS = [1000, 2000, 4000, 8000, 16000, 30000];
 const STATUS_POLL_MS = 5000, TELEMETRY_POLL_MS = 1000, OTA_MAX_BYTES = 3342336; 
-const TABS = ['dashboard', 'history', 'config', 'test', 'ota', 'network'];
+const TABS = ['dashboard', 'history', 'config', 'test', 'ota', 'network', 'theme'];
 const CH_COLORS = ['#4fc3f7', '#ffb74d', '#81c784', '#e57373', '#ba68c8', '#f06292'];
-const CONFIG_FIELD_KEYS = ['ScreenRotation', 'ShuntResistance', 'CurrCorrectRate', 'FanControlType', 'FanOnTMP',
+const CONFIG_FIELD_KEYS = [, 'CurrCorrectRate', 'FanControlType', 'FanOnTMP',
 'AlarmTMP', 'AlarmCurrent', 'AlarmTimeOut', 'ProtectionCurr', 'ProtectionTMP',
 'sampling_profile', 'wifi_ssid', 'wifi_password', 'ap_always', 'ntp_enabled', 'mqtt_enabled'];
 const EVENT_LABELS = { warning_on: '报警触发', warning_off: '报警解除', protection_on: '保护触发', protection_off: '保护解除',
@@ -515,6 +515,24 @@ state.history.busy = false;
 if (btn) { btn.disabled = true; setTimeout(() => { btn.disabled = false; }, 550); } 
 }
 }
+function themeColors() {
+try {
+if (window.WFTheme && typeof window.WFTheme.colors === 'function') {
+const c = window.WFTheme.colors();
+if (Array.isArray(c) && c.length >= 6) return c;
+}
+} catch (e) {  }
+return CH_COLORS;
+}
+function themeVar(name, fallback) {
+try {
+if (window.WFTheme && typeof window.WFTheme.cssVar === 'function') {
+const v = window.WFTheme.cssVar(name);
+if (v) return v;
+}
+} catch (e) {  }
+return fallback;
+}
 function buildLegends() {
 const html = CH_COLORS.map((c, i) => '<span class="lg"><i class="swatch c' + (i + 1) + '"></i>CH' + (i + 1) + '</span>').join('');
 const lv = $('#h-legend-v'), li = $('#h-legend-i');
@@ -546,11 +564,15 @@ const ctx = canvas.getContext('2d');
 if (!ctx) return;
 ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 ctx.clearRect(0, 0, w, h);
-ctx.fillStyle = '#0c131a'; ctx.fillRect(0, 0, w, h);
-ctx.font = '11px system-ui, -apple-system, "Segoe UI", sans-serif';
+ctx.fillStyle = themeVar('chart-bg', '#0c131a'); ctx.fillRect(0, 0, w, h);
+const gridColor = themeVar('chart-grid', '#1c2835');
+const axisColor = themeVar('muted', '#8ea1b3');
+let axisFont = 'system-ui, -apple-system, "Segoe UI", sans-serif';
+try { axisFont = getComputedStyle(document.body).fontFamily || axisFont; } catch (e) {  }
+ctx.font = '11px ' + axisFont;
 ctx.textBaseline = 'middle';
 if (!samples.length) {
-ctx.fillStyle = '#8ea1b3'; ctx.textAlign = 'center';
+ctx.fillStyle = axisColor; ctx.textAlign = 'center';
 ctx.fillText('暂无数据，请点击「加载」', w / 2, h / 2);
 return;
 }
@@ -579,7 +601,7 @@ if (v > maxY) maxY = v;
 points.push({ x: x, vals: vals });
 }
 if (!Number.isFinite(minY) || !Number.isFinite(maxY)) {
-ctx.fillStyle = '#8ea1b3'; ctx.textAlign = 'center';
+ctx.fillStyle = axisColor; ctx.textAlign = 'center';
 ctx.fillText('无有效 ' + unit + ' 数据', w / 2, h / 2);
 return;
 }
@@ -593,7 +615,7 @@ const padL = 48, padR = 10, padT = 12, padB = 26, plotW = w - padL - padR, plotH
 if (plotW < 40 || plotH < 20) return;
 const xPix = (x) => padL + (x / maxX) * plotW;
 const yPix = (y) => padT + (1 - (y - yMin) / (yMax - yMin)) * plotH;
-ctx.lineWidth = 1; ctx.strokeStyle = '#1c2835'; ctx.fillStyle = '#8ea1b3'; ctx.textAlign = 'right';
+ctx.lineWidth = 1; ctx.strokeStyle = gridColor; ctx.fillStyle = axisColor; ctx.textAlign = 'right';
 const tickCount = Math.min(12, Math.ceil((yMax - yMin) / yStep));
 for (let i = 0; i <= tickCount; i++) {
 const yv = yMin + i * yStep;
@@ -606,14 +628,15 @@ ctx.save(); ctx.translate(12, padT + plotH / 2); ctx.rotate(-Math.PI / 2); ctx.t
 ctx.textAlign = 'center'; ctx.textBaseline = 'top';
 for (let i = 0; i <= 4; i++) {
 const px = padL + (i / 4) * plotW, xv = (i / 4) * maxX;
-ctx.strokeStyle = '#1c2835';
+ctx.strokeStyle = gridColor;
 ctx.beginPath(); ctx.moveTo(Math.round(px) + 0.5, padT); ctx.lineTo(Math.round(px) + 0.5, padT + plotH); ctx.stroke();
-ctx.fillStyle = '#8ea1b3';
+ctx.fillStyle = axisColor;
 ctx.fillText((maxX >= 10 ? xv.toFixed(0) : xv.toFixed(1)) + ' s', px, padT + plotH + 7);
 }
 ctx.textBaseline = 'middle';
+const colors = themeColors();
 for (let j = 0; j < 6; j++) {
-ctx.strokeStyle = CH_COLORS[j]; ctx.lineWidth = 1.5; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+ctx.strokeStyle = colors[j]; ctx.lineWidth = 1.5; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
 ctx.beginPath();
 let penDown = false, count = 0, sx = 0, sy = 0;
 for (let i = 0; i < points.length; i++) {
@@ -624,7 +647,7 @@ if (!penDown) { ctx.moveTo(px, py); penDown = true; } else ctx.lineTo(px, py);
 sx = px; sy = py; count++;
 }
 ctx.stroke();
-if (count === 1) { ctx.fillStyle = CH_COLORS[j]; ctx.beginPath(); ctx.arc(sx, sy, 2.5, 0, Math.PI * 2); ctx.fill(); }
+if (count === 1) { ctx.fillStyle = colors[j]; ctx.beginPath(); ctx.arc(sx, sy, 2.5, 0, Math.PI * 2); ctx.fill(); }
 }
 }
 function showConfigMessage(cls, text) { const el = $('#cfg-msg'); if (el) { el.className = 'alert ' + (cls || 'info'); el.textContent = text; el.hidden = false; } }
@@ -1164,6 +1187,7 @@ root.appendChild(card);
 }
 }
 function showTab(name, isInit) {
+if (typeof name === 'string' && name.indexOf('wftheme=') === 0) return;
 if (TABS.indexOf(name) < 0) name = 'dashboard';
 state.tab = name;
 document.querySelectorAll('#tabs button').forEach((b) => { b.classList.toggle('active', b.dataset.tab === name); });
@@ -1188,6 +1212,7 @@ if (btn) showTab(btn.dataset.tab);
 }
 window.addEventListener('hashchange', () => {
 const name = (location.hash || '').replace(/^#/, '');
+if (name.indexOf('wftheme=') === 0) return;
 if (TABS.indexOf(name) >= 0 && name !== state.tab) showTab(name);
 });
 const testPanel = $('#panel-test');
@@ -1223,6 +1248,13 @@ resizeTimer = setTimeout(() => { if (state.tab === 'history') drawHistoryCharts(
 window.addEventListener('online', kickStatus);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) kickStatus(); });
 }
+function onThemeChange() {
+if (state.tab === 'history') drawHistoryCharts();
+if (state.telemetry) renderTelemetry(state.telemetry);
+renderTelemetryMeta();
+renderEvents();
+renderStatus();
+}
 function init() {
 buildChannelCards();
 buildLegends();
@@ -1230,6 +1262,9 @@ buildWifiErrorTable();
 initConfigProfileLabels();
 bindEvents();
 registerServiceWorker();
+if (window.WFTheme && typeof window.WFTheme.onChange === 'function') {
+window.WFTheme.onChange((type) => { if (type === 'apply' || type === 'revert') onThemeChange(); });
+}
 const initial = (location.hash || '').replace(/^#/, '');
 const tab = TABS.indexOf(initial) >= 0 ? initial : 'dashboard';
 showTab(tab, true);
@@ -1242,4 +1277,5 @@ wsConnect();
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
 else init();
+window.WFToast = toast;
 })();

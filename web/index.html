@@ -10,6 +10,8 @@
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" type="image/svg+xml" href="/icon.svg">
 <link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/theme-variants.css">
+<script src="/theme-boot.js"></script>
 </head>
 <body>
 <header class="topbar">
@@ -27,6 +29,7 @@
 <button type="button" data-tab="test">保护测试</button>
 <button type="button" data-tab="ota">OTA</button>
 <button type="button" data-tab="network">网络</button>
+<button type="button" data-tab="theme">主题</button>
 </nav>
 <div id="banner" class="banner" role="alert" hidden></div>
 <main>
@@ -350,11 +353,23 @@
 <div class="table-wrap" id="wifi-error-table"></div>
 </div>
 </section>
+<!-- Theme -->
+<section id="panel-theme" class="panel" hidden>
+<div class="theme-head">
+<h2>主题</h2>
+<button type="button" class="btn" id="theme-revert">恢复默认</button>
+</div>
+<p class="muted small theme-intro">点一张卡片即可切换，刷新后保持。</p>
+<div class="theme-grid" role="group" aria-label="内置主题"></div>
+</section>
 </main>
 <div id="toasts" class="toasts" aria-live="polite"></div>
 <footer class="footer">
 <span class="sec-warn">⚠ 仅限可信局域网使用，不要暴露到公网</span>
 </footer>
+<script src="/theme-runtime.js"></script>
+<script src="/theme-presets.js"></script>
 <script src="/app.js"></script>
+<script src="/theme-editor.js"></script>
 </body>
 </html>

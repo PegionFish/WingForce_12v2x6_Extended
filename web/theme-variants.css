@@ -1,0 +1,164 @@
+/* WingForce 主题变体样式（M1）：枚举 token 落地 + 组件变体。
+   仅由 html[data-th-*] 属性驱动；属性缺失时等同 style.css 基线观感。
+   选择器统一为 :root[data-th-<组件>="<变体>"] <选择器>，仅改外观。 */
+
+/* ========== 枚举 token：density -> --th-gap / --th-pad（normal = 现状 12px / 12px） ========== */
+:root[data-th-density="compact"]{--th-gap:8px;--th-pad:8px}
+:root[data-th-density="normal"]{--th-gap:12px;--th-pad:12px}
+:root[data-th-density="spacious"]{--th-gap:18px;--th-pad:16px}
+
+/* ========== 枚举 token：shadow -> --th-shadow / --th-shadow-toast（最多 2 层，模糊 <=16px，偏移 <=4px） ========== */
+:root[data-th-shadow="none"]{--th-shadow:none;--th-shadow-toast:none}
+:root[data-th-shadow="sm"]{--th-shadow:0 1px 3px rgba(0,0,0,.3);--th-shadow-toast:0 2px 8px rgba(0,0,0,.38)}
+:root[data-th-shadow="md"]{--th-shadow:0 1px 2px rgba(0,0,0,.3),0 2px 8px rgba(0,0,0,.38);--th-shadow-toast:0 4px 16px rgba(0,0,0,.45)}
+:root[data-th-shadow="lg"]{--th-shadow:0 2px 4px rgba(0,0,0,.35),0 4px 16px rgba(0,0,0,.5);--th-shadow-toast:0 4px 16px rgba(0,0,0,.55)}
+:root[data-th-shadow="glow"]{--th-shadow:0 0 0 1px var(--accent),0 0 14px var(--line-info);--th-shadow-toast:0 0 0 1px var(--accent),0 0 14px var(--line-info)}
+/* style.css 中 --shadow 只挂在 .card；通道瓷砖补挂同一变量（属性缺失时不命中，保持原样） */
+:root[data-th-shadow] .ch-card{box-shadow:var(--th-shadow,none)}
+
+/* ========== 枚举 token：motion -> --th-dur（0 / 120ms / 240ms） ========== */
+:root[data-th-motion="none"]{--th-dur:0ms}
+:root[data-th-motion="subtle"]{--th-dur:120ms}
+:root[data-th-motion="full"]{--th-dur:240ms}
+
+/* ========== card：默认 outlined；以下卡片变体均排除危险区卡片，不改保护槽 ========== */
+/* flat：去边框与阴影，靠 --card 底色与页面区分 */
+:root[data-th-card="flat"] .card:not(.danger-card){border-color:transparent;box-shadow:none}
+/* elevated：去边框 + 两层中性阴影（shadow=none 时仍保留克制抬升） */
+:root[data-th-card="elevated"] .card:not(.danger-card){border-color:transparent;box-shadow:0 1px 2px rgba(0,0,0,.22),0 2px 10px rgba(0,0,0,.3)}
+/* glass：卡片为半透明中性遮罩（无模糊降级）；背景模糊只用于小面积 tabs 栏与 toast */
+:root[data-th-card="glass"] .card:not(.danger-card){background:rgba(0,0,0,.2);border-color:var(--border);box-shadow:none}
+:root[data-th-card="glass"] .tabs,
+:root[data-th-card="glass"] .toast{background:var(--tabs-bg)}
+@supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+:root[data-th-card="glass"] .tabs,
+:root[data-th-card="glass"] .toast{-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+}
+/* neon：强调色描边 + 暗调光晕 */
+:root[data-th-card="neon"] .card:not(.danger-card){border-color:var(--accent);box-shadow:0 0 0 1px var(--accent),0 0 14px var(--line-info)}
+
+/* ========== btn：默认 solid ========== */
+/* outline：透明底 + 语义边框，hover 出浅底 */
+:root[data-th-btn="outline"] .btn{background:transparent;border-color:var(--accent);color:var(--text)}
+:root[data-th-btn="outline"] .btn.primary{border-color:var(--accent);color:var(--accent)}
+:root[data-th-btn="outline"] .btn.warn-btn{border-color:var(--line-warn);color:var(--on-warn)}
+:root[data-th-btn="outline"] .btn.danger{border-color:var(--line-err);color:var(--on-err)}
+:root[data-th-btn="outline"] .btn:hover:not(:disabled){background:var(--hover-bg)}
+/* ghost：透明底无边框，仅 hover 出底色 */
+:root[data-th-btn="ghost"] .btn{background:transparent;border-color:transparent;color:var(--text)}
+:root[data-th-btn="ghost"] .btn.primary{background:transparent;border-color:transparent;color:var(--accent)}
+:root[data-th-btn="ghost"] .btn.warn-btn{background:transparent;border-color:transparent;color:var(--on-warn)}
+:root[data-th-btn="ghost"] .btn.danger{background:transparent;border-color:transparent;color:var(--on-err)}
+:root[data-th-btn="ghost"] .btn:hover:not(:disabled){background:var(--hover-bg);border-color:transparent}
+/* pill：全圆角 + 略加宽左右留白 */
+:root[data-th-btn="pill"] .btn{border-radius:999px;padding-left:18px;padding-right:18px}
+
+/* ========== tabs：默认 pill ========== */
+/* underline：当前项底部 2px 强调色线条，去胶囊底 */
+:root[data-th-tabs="underline"] .tabs{gap:2px}
+:root[data-th-tabs="underline"] .tabs button{border-radius:0;background:transparent;border-color:transparent;border-bottom:2px solid transparent}
+:root[data-th-tabs="underline"] .tabs button:hover{color:var(--text);background:transparent;border-bottom-color:var(--border)}
+:root[data-th-tabs="underline"] .tabs button.active{color:var(--accent);background:transparent;border-color:transparent;border-bottom-color:var(--accent)}
+/* segmented：连成一段，首尾圆角，中间无间隙 */
+:root[data-th-tabs="segmented"] .tabs{gap:0}
+:root[data-th-tabs="segmented"] .tabs button{border-radius:0;border-color:var(--btn-border);background:var(--btn-bg);color:var(--muted)}
+:root[data-th-tabs="segmented"] .tabs button:first-child{border-radius:var(--r-sm) 0 0 var(--r-sm)}
+:root[data-th-tabs="segmented"] .tabs button:last-child{border-radius:0 var(--r-sm) var(--r-sm) 0}
+:root[data-th-tabs="segmented"] .tabs button:hover{background:var(--hover-bg);color:var(--text);border-color:var(--btn-border)}
+:root[data-th-tabs="segmented"] .tabs button.active{background:var(--active-bg);color:var(--accent);border-color:var(--accent)}
+
+/* ========== stat：默认 plain ========== */
+/* big：数值更大、标签更弱 */
+:root[data-th-stat="big"] .card.stat{padding:calc(var(--pad) - 4px) var(--pad) calc(var(--pad) + 2px)}
+:root[data-th-stat="big"] .stat-label{font-size:var(--fs-11);font-weight:400;letter-spacing:.5px}
+:root[data-th-stat="big"] .stat-val{font-size:calc(var(--fs-26) * 1.4);font-weight:800;line-height:1.1;margin-top:6px}
+:root[data-th-stat="big"] .stat-val small{font-size:var(--fs-13)}
+:root[data-th-stat="big"] .stat-val-text{font-size:calc(var(--fs-16) * 1.3)}
+@media (max-width:520px){
+:root[data-th-stat="big"] .stat-val{font-size:calc(var(--fs-26) * 1.15)}
+}
+/* compact：更小内边距与字号 */
+:root[data-th-stat="compact"] .card.stat{padding:calc(var(--pad) - 4px) calc(var(--pad) - 2px)}
+:root[data-th-stat="compact"] .stat-label{font-size:var(--fs-11)}
+:root[data-th-stat="compact"] .stat-val{font-size:var(--fs-16);margin-top:1px}
+:root[data-th-stat="compact"] .stat-val small{font-size:var(--fs-11)}
+:root[data-th-stat="compact"] .stat-val-text{font-size:var(--fs-13)}
+
+/* ========== channel：默认 plain ========== */
+/* tile：仪表瓷砖（强调色左边框、更紧凑数值行、功率行突出；所有行保留） */
+:root[data-th-channel="tile"] .ch-card{background:var(--card);border-left:3px solid var(--accent);border-radius:var(--r-sm);padding:calc(var(--pad) - 5px) calc(var(--pad) - 2px)}
+:root[data-th-channel="tile"] .ch-card.invalid{border-left-color:var(--line-err)}
+:root[data-th-channel="tile"] .ch-head{margin-bottom:2px}
+:root[data-th-channel="tile"] .ch-row{padding:0;line-height:1.5}
+:root[data-th-channel="tile"] .ch-row b{font-size:var(--fs-12)}
+:root[data-th-channel="tile"] .ch-row:last-child{margin-top:3px;padding-top:3px;border-top:var(--bw) dashed var(--border-soft)}
+:root[data-th-channel="tile"] .ch-row:last-child span{color:var(--heading)}
+:root[data-th-channel="tile"] .ch-row:last-child b{color:var(--accent);font-size:var(--fs-14);font-weight:700}
+
+/* ========== badge：默认 pill ========== */
+/* square：直角 */
+:root[data-th-badge="square"] .badge{border-radius:0;padding:2px 6px}
+/* dot：前缀状态圆点（伪元素内容，不改盒模型） */
+:root[data-th-badge="dot"] .badge::before{content:"\25CF";margin-right:4px;font-size:.72em;color:var(--muted)}
+:root[data-th-badge="dot"] .badge.ok::before{color:var(--ok)}
+:root[data-th-badge="dot"] .badge.warn::before{color:var(--warn)}
+:root[data-th-badge="dot"] .badge.bad::before{color:var(--bad)}
+
+/* ========== alert：默认 soft ========== */
+/* solid：实心状态色底 + 背景色文字，边框透明 */
+:root[data-th-alert="solid"] .alert{background:var(--accent);border-color:transparent;color:var(--bg);font-weight:600}
+:root[data-th-alert="solid"] .alert.info{background:var(--accent);border-color:transparent;color:var(--bg)}
+:root[data-th-alert="solid"] .alert.ok{background:var(--ok);border-color:transparent;color:var(--bg)}
+:root[data-th-alert="solid"] .alert.warn{background:var(--warn);border-color:transparent;color:var(--bg)}
+:root[data-th-alert="solid"] .alert.err{background:var(--bad);border-color:transparent;color:var(--bg)}
+/* left-bar：左侧 4px 状态色条，保留柔和底色 */
+:root[data-th-alert="left-bar"] .alert{border-left:4px solid var(--accent);border-radius:0 var(--r-sm) var(--r-sm) 0}
+:root[data-th-alert="left-bar"] .alert.info{border-left-color:var(--accent)}
+:root[data-th-alert="left-bar"] .alert.ok{border-left-color:var(--ok)}
+:root[data-th-alert="left-bar"] .alert.warn{border-left-color:var(--warn)}
+:root[data-th-alert="left-bar"] .alert.err{border-left-color:var(--bad)}
+
+/* ========== kv：默认 two-col ========== */
+/* stacked：标签在上、值在下，弱分隔线 */
+:root[data-th-kv="stacked"] .kv{grid-template-columns:1fr;gap:0}
+:root[data-th-kv="stacked"] .kv dt{margin-top:7px;font-size:var(--fs-11)}
+:root[data-th-kv="stacked"] .kv dt:first-child{margin-top:0}
+:root[data-th-kv="stacked"] .kv dd{padding-bottom:6px;border-bottom:var(--bw) dashed var(--border-soft)}
+:root[data-th-kv="stacked"] .kv dd:last-child{padding-bottom:0;border-bottom:0}
+/* inline：标签列随内容收紧，标签与值紧邻同行 */
+:root[data-th-kv="inline"] .kv{grid-template-columns:auto 1fr;gap:3px 8px;align-items:baseline}
+:root[data-th-kv="inline"] .kv dt{white-space:nowrap}
+
+/* ========== table：默认 plain ========== */
+/* zebra：偶数行底色 */
+:root[data-th-table="zebra"] tbody tr:nth-child(even){background:var(--card-2)}
+/* bordered：单元格全边框 */
+:root[data-th-table="bordered"] th,
+:root[data-th-table="bordered"] td{border:var(--bw) solid var(--border);padding:6px 9px}
+
+/* ========== progress：默认 bar ========== */
+/* segmented：repeating-linear-gradient 在进度填充上做等距分段遮罩（不加元素） */
+:root[data-th-progress="segmented"] .progress{border-radius:var(--r-sm)}
+:root[data-th-progress="segmented"] .progress-bar{background:repeating-linear-gradient(90deg,transparent 0,transparent 9px,var(--input-bg) 9px,var(--input-bg) 12px),linear-gradient(90deg,var(--progress-from),var(--accent))}
+
+/* ========== input：默认 filled ========== */
+/* outlined：透明底 + 2px 明显边框 */
+:root[data-th-input="outlined"] input[type=text],
+:root[data-th-input="outlined"] input[type=password],
+:root[data-th-input="outlined"] input[type=number],
+:root[data-th-input="outlined"] select{background:transparent;border-width:2px;border-color:var(--input-border);padding:6px 8px}
+/* underlined：仅保留 2px 底边 */
+:root[data-th-input="underlined"] input[type=text],
+:root[data-th-input="underlined"] input[type=password],
+:root[data-th-input="underlined"] input[type=number],
+:root[data-th-input="underlined"] select{background:transparent;border-width:0 0 2px;border-color:var(--input-border);border-radius:0;padding-left:2px;padding-right:2px}
+/* 两种变体聚焦时恢复强调色边框（对齐基线焦点态） */
+:root[data-th-input="outlined"] input:focus,
+:root[data-th-input="outlined"] select:focus,
+:root[data-th-input="underlined"] input:focus,
+:root[data-th-input="underlined"] select:focus{border-color:var(--accent)}
+
+/* ========== 动效减弱偏好：无论 motion 取值，时长归零 ========== */
+@media (prefers-reduced-motion:reduce){
+:root,:root[data-th-motion]{--th-dur:0ms}
+}

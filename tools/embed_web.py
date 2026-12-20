@@ -28,6 +28,11 @@ ASSET_SPECS = [
     ("sw.js", "application/javascript; charset=utf-8", ("/sw.js",), "k_asset_3"),
     ("manifest.webmanifest", "application/manifest+json; charset=utf-8", ("/manifest.webmanifest",), "k_asset_4"),
     ("icon.svg", "image/svg+xml", ("/icon.svg",), "k_asset_5"),
+    ("theme-boot.js", "application/javascript; charset=utf-8", ("/theme-boot.js",), "k_asset_6"),
+    ("theme-runtime.js", "application/javascript; charset=utf-8", ("/theme-runtime.js",), "k_asset_7"),
+    ("theme-presets.js", "application/javascript; charset=utf-8", ("/theme-presets.js",), "k_asset_8"),
+    ("theme-editor.js", "application/javascript; charset=utf-8", ("/theme-editor.js",), "k_asset_9"),
+    ("theme-variants.css", "text/css; charset=utf-8", ("/theme-variants.css",), "k_asset_10"),
 ]
 
 BYTES_PER_LINE = 16
